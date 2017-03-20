@@ -1,3 +1,5 @@
+ * Portals (allow ad-hoc optimized IPC paths).
+
 ### Portal Specification ###
 
 The portal specification includes:
@@ -12,11 +14,12 @@ The portal specification includes:
  - identity and entry point of invoked domain.
 
 ### Portal Invocation ###
+
 **[es99.pdf]**
 
 To transfer control to B, A’s thread executes a trap instruction, which transfers control to the nucleus. The nucleus determines which portal A wishes to invoke, looks up the address of the associated portal code, and transfers control to the portal code. The portal code is responsible for saving registers, copying arguments, changing stacks, and mapping pages shared between the domains. The portal code then transfers control to component B.
 
-![portal transfer](https://raw.github.com/berkus/metta/master/docs/portal_transfer.png)
+![portal transfer](images/portal_transfer.png)
 
 As part of a portal traversal, the portal code can manipulate the page tables of the invoking and/or invoked protection domains. This most commonly occurs when a thread wishes to map, for the duration of the portal invocation, a region of memory belonging to the invoking protection domain into the virtual address space of the invoked protection domain; this gives the thread a window into the address space of the invoking protection domain while running in the invoked protection domain. When the thread returns, the window is closed. <-- ''this is due to observation that IPC usually contains either small paramaters that fit into registers or big parameters that can easier be mapped as whole page or several pages of memory.''
 
