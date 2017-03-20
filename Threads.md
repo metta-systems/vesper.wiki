@@ -21,6 +21,8 @@ Purely atomic kernel API [Fluke, atomic-osdi99].
 both process- and interrupt-models are possible for testing thanks to fluke architecture.
 (process-model improves preemptibility, interrupt-model improves memory usage)
 
+ * In terms of preemption latency, an interrupt-model kernel can perform as well as an equivalently conﬁgured process-model kernel, but a fully-preemptible process-model kernel provides the lowest latency.
+
 process-fully-preemptible model is good for low-latency desktop.
 interrupt-partially-preemptible shall be fine for embedded/memory constrained devices and appliances.
 
@@ -53,6 +55,8 @@ A: Migration of a thread to a server object does not necessarily grant the serve
 
 Q: "It is more difficult to program in a passive model, because all objects must handle internal synchronization issues."
 A: **It is true that in an active object model**, a simple object can be created requiring no internal synchronization by creating just one thread in the object. However, in a full microkernel implementation of passive objects, it often turns out to be extremely easy to achieve the same effect, such as by creating only one "activation record" on which incoming threads can run, or by maintaining a global lock acquired and released automatically on entry and exit from the object.
+
+@todo biblio:
 
 [7] Bryan Ford and Jay Lepreau. Evolving Mach 3.0 to use migrating threads. Technical Report UUCS-93-022, University of Utah, August 1993. A portion of this paper will appear in Proc. of the Winter 1994 USENIX Conference. **[thread-migrate.pdf]**
 
@@ -110,9 +114,33 @@ temporary mapping [23]
 
 thread migrations to other nodes researched in depth in Alpha [11]
 
+@todo biblio:
+
 [11] Raymond K. Clark, E. Douglas Jensen, and Franklin D. Reynolds. An architectural overview of the Alpha real-time distributed kernel. In Proc. of the USENIX Workshop on Micro-kernels and Other Kernel Architectures, pages 127-146, Seattle, WA, April 1992. **[AlphaRtDistributedKernel.pdf]**
 
 ![what is wrong with threads](https://media.freefeed.net/attachments/f94fe45e-ba66-4394-8bfa-52b1b1292992.png)
 
  * [protothreads](http://protothread.wiki.sourceforge.net/)
  * above kernel threads a userspace scheduling system like Grand Central Dispatch/Dryad can be used.
+
+#### Structures notes
+
+  * `kern__thread_create` creates a thread in nester address space, inits thread stack to point to in-kernel thread booter. Activation is not created until first thread's upcall. Thread is added to runnable queue.
+
+  * when scheduler donates cpu time to newly created thread, a new activation is created and thread boot upcalls into target space's thread entrypoint.
+
+  * whenever thread returns from the entrypoint, it is about to exit – all resources are cleaned up, activations terminated and thread destroys itself. (same as calling `kern__thread_destroy`)
+
+
+For modern OS a for-free thread distributability is crucial (@sa Alpha kernel).
+
+
+'''Threads model'''
+
+Migrating threads with CPU Inheritance scheduling.
+
+Threads (entities of execution), continuations (points of cross-PD control transfer).
+
+Threads API
+Scheduling
+
