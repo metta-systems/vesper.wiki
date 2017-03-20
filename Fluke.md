@@ -149,7 +149,7 @@ Table 2: The primitive object types exported by the Fluke kernel.
 </table>
 Total of 9 primitive types exported from Fluke kernel.
 
-![region mapping](https://raw.github.com/berkus/metta/master/docs/region-mapping-fluke.png)
+![region mapping](images/region-mapping-fluke.png)
 
 **More discussion of consequences of providing atomic API:**
 [31] P. Tullmann, J. Lepreau, B. Ford, and M. Hibler. User-level Checkpointing Through Exportable Kernel State. In Proc. Fifth International Workshop on Object Orientation in Operating Systems, pages 85–88, Seattle, WA, Oct. 1996. IEEE. **[iwooos96-flobs.pdf, iwooos96-slides.ps]**
