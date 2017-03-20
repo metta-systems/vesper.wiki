@@ -1,28 +1,4 @@
-**Note: this is largely irrelevant now**
-
-**madist-vs-local.ps:**
-all threads/mappings etc are owned by processes - ?how does this stack against thread migration model, if possible (@sa thread-migrate)
-
-Use VXA as the packages compression format (plus metadata of course).
-
-Chorus OS (thread migration impl).
-
-```
-oskit/debug.h:#define otsan() panic("%s:%d: off the straight and narrow!", __FILE__, __LINE__)
-```
-
-More bits of multithreading theory and implementation issues.
-
-(iwoops-3.ps) L3: [...] thus _tasks_ - consisting of an _address space_, one or more _threads_, and a set of data objects mapped into the address space - are principally persistent.
-
-> In Fluke, a port reference serves as a capability for performing an IPC to a server thread waiting on the corresponding port set.
- * (no thread migration) unlike Pebble, Fluke IPC involves scheduler
-
-> These properties are required to different degrees by different nesters that take advantage of the model. For example, demand paging and checkpointing nesters require access to and control over the program state contained in their children, grandchildren, and so on, whereas process management and security monitoring nesters primarily rely on being able to monitor and control IPC-based communication across the boundary surrounding the nested environment.
-
-> Our microkernel’s API provides these properties efficiently in several ways. Address spaces are composed from other address spaces using hierarchical memory remapping primitives. For CPU resources, the kernel provides primitives that support hierarchical scheduling. To allow IPC-based communication to short-circuit the hierarchy safely, the kernel provides a global capability model that supports selective interposition on communication channels. On top of the microkernel API, well-defined IPC interfaces provide I/O and resource management functionality at a higher level than in traditional virtual machines. These higher-level interfaces are more suited to the needs of modern applications: e.g., they provide file handles instead of device I/O registers.
-
-> since the interface between each layer is the same. In Fluke, for example, a Unix-like environment can be built by running a process manager within a virtual memory manager, so that the process manager and all of the processes it controls are paged. Alternatively, the virtual memory manager can be run within the process manager to provide virtual memory to an individual process.
+**Note: this is largely irrelevant now, use as ideas for structuring Memory.md and API.md**
 
 > Our work hinges on two primary properties of such systems: state encapsulation and border control.
 
@@ -55,8 +31,6 @@ The key parts of Fluke (Nested Process) architecture:
     Prototype nesting scheduler not in Fluke yet - [21].
 
   [21] B. Ford and S. Susarla. CPU Inheritance Scheduling. In Proc. of the Second Symp. on Operating Systems Design and Implementation, Seattle, WA, Oct. 1996. USENIX Assoc. **[inherit-sched.pdf]**
-
-  --> Probably not relevant/harder to implement with Pebble's migrating threads model.
 
  3. **High-level Protocols (Common Protocols)**
   The most basic interface, the Parent interface, is used for direct parent/child communication, and effectively acts as a first-level “name service” interface through which the child requests access to other services. This is the only interface that all nesters interpose on; nesters selectively interpose on other interfaces only as necessary to perform their function. The cost of interposition on the Parent interface is minimal because the child usually makes only a few requests on this interface, during its initialization phase, to find other interfaces of interest.
@@ -182,6 +156,36 @@ Table 4: Labels and characteristics for the different Fluke kernel configuration
   </tr>
 </table>
 
-However, real production systems may need larger stacks and also may want them to be a multiple of the page size in order to use a “red zone.” <- #DFN
+However, real production systems may need larger stacks and also may want them to be a multiple of the page size in order to use a “red zone.”
 
 The Fluke kernel uses a different approach, which keeps the “core” interrupt-model kernel simple and uncluttered while effectively supporting something almost equivalent to kernel threads. Basically, the idea is to run process-model “kernel” threads in user mode but in the kernel’s address space. In other words, these threads run in the processor’s unprivileged execution mode, and thus run on their own process-model user stacks separate from the kernel’s interrupt-model stack; however, the address translation hardware is set up so that while these threads are executing, their view of memory is effectively the same as it is for the “core” interrupt-model kernel itself. This design allows the core kernel to treat these process-level activities just like all other user-level activities running in separate address spaces, except that this particular address space is set up a bit differently.
+
+
+
+
+
+
+
+
+
+
+
+
+==== From Fluke ====
+
+General operations on a kernel object over the low-level API:
+ * create
+ * create with hash
+ * destroy
+ * move from one va to another
+ * create a reference
+ * get state
+ * set state
+
+The Fluke kernel directly supports nine primitive object types, listed in Table 2. All types support a common set of operations including create, destroy, “rename,” “point-a-reference-at,” “get objstate,” and “set objstate.” Obviously, each type also supports operations speciﬁc to its nature; for example, a Mutex supports lock and unlock operations (the complete API is documented in ![15]). The majority of kernel operations are transparently restartable. For example, port reference, a “short” system call, takes a Port object and a Reference object and “points” the reference at the port. If either object is not currently mapped into memory, a page fault IPC will be generated by the kernel after which the reference extraction will be restarted. In all such cases page faults are generated very early in the system call, so little work is thrown away and redone.
+
+Generic port-based IPC:
+[client: ipc_send_bla] --> client thread blocked --> [server portset] --> [server thread on port] --> [server thread serving request and sending ipc_ack to client] --> client thread woken up --> [client: receive ipc_reply]
+
+Migrating threads based IPC:
+[client: ipc_request] --> client thread migrating to server PD --> client thread serving request --> client thread returning to client PD --> [client: receive results]
