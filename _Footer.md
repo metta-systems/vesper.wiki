@@ -1,1 +1,1 @@
-![vesper logo](/images/vesper-logo.png)
+![vesper logo](images/vesper-logo.png)
