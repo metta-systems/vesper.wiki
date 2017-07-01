@@ -6,12 +6,18 @@ It tries to remain small and secure. To achieve this, kernel functionality is ex
 
 The kernel only provides the IPC calls necessary for safe transfer of control between protection domains.
 
-The rest of the OS functionality is based on protocols implemented by various servers. Protocol interfaces can be selectively interposed on to allow servers to implement custom memory allocation, scheduling and security policies.
+Exokernel's distinctive trait is that it provides mechanisms but not policies. Vesper tries to move as many policy decisions as possible to the library OS.
 
-In this matter kernel implements the well-known "mechanism not policy" architecture, leaving specific policy decisions to servers.
+* Single-address-space is a mechanism for providing pointer transparency between processes. Sharing a buffer is nearly as simple as passing out its address.
+
+* IPC is a mechanism providing secure interaction between processes.
+
+* Capabilities are a mechanism providing access rights control and universal authority delegation for OS objects.
+
+* Interrupts come from hardware, usually in privileged mode and kernel is responsible for translating them into invocations of the device drivers' handlers.
+
+The rest of the OS functionality is based on capabilities implemented by various servers in the library OS. Capabilities could be selectively interposed on to allow servers to implement custom memory allocation, scheduling and security policies.
 
 **Default "kserver" server provides basic root services for applications, including the dynamic loader/linker.** (@sa OMOS).
-
-Kernel provides support for threads of execution to cross protection domains borders in a controllable way. (@sa glue code)
 
 A minimal virtual memory management primitive supported by kernel too (Untyped.Retype).
