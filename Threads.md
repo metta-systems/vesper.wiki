@@ -1,3 +1,14 @@
+### Threads
+
+Vesper provides threads to represent an execution context *and manage processor time*. A thread is represented by its thread control block object (TCB). Each TCB has an associated CapSpace and VSpace which may be shared with other threads. A TCB may also have an IPC buffer, which is used to pass extra arguments during IPC or kernel object invocation that do not fit in the architecture-defined message registers. While it is not mandatory that a thread has an IPC buffer, it will not be able to perform most kernel invocations, as they require cap transfer. Each thread belongs to exactly one security domain (*this is probably not necessary*).
+
+
+
+
+
+
+
+
 #### Threads / Activations [migrating threads model]
 
 Migrating threads implementation. Threads start living in kernel and make excursions to user tasks and above.
@@ -22,6 +33,8 @@ both process- and interrupt-models are possible for testing thanks to fluke arch
 (process-model improves preemptibility, interrupt-model improves memory usage)
 
  * In terms of preemption latency, an interrupt-model kernel can perform as well as an equivalently conﬁgured process-model kernel, but a fully-preemptible process-model kernel provides the lowest latency.
+
+> from sel4: (seL4 is a single kernel-stack operating system)
 
 process-fully-preemptible model is good for low-latency desktop.
 interrupt-partially-preemptible shall be fine for embedded/memory constrained devices and appliances.
