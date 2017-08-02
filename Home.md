@@ -20,4 +20,4 @@ The rest of the OS functionality is based on capabilities implemented by various
 
 **Default "kserver" server provides basic root services for applications, including the dynamic loader/linker.** (@sa OMOS).
 
-A minimal virtual memory management primitive supported by kernel too (Untyped.Retype).
+A minimal virtual memory management primitive supported by kernel too (`Untyped.Retype`).

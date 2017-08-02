@@ -26,14 +26,13 @@ These are performed on capabilities.
 
 Additional kernel operations are implemented as calling certain exposed capabilities.
 
-
-Logically, the kernel provides three system calls, Send, Receive and Yield. However, there are also combinations and variants of the basic Send and Receive calls, e.g. the Call operation, which consists of a send followed by a Receive from the same object. Methods on kernel objects other than endpoints and notifications are all mapped to Send or Call, depending on whether or not the method returns a result. The Yield system call is not associated with any kernel object and is the only operation that does not invoke a capability.
+Logically, the kernel provides three system calls, `Send`, `Receive` and `Yield`. However, there are also combinations and variants of the basic `Send` and `Receive` calls, e.g. the `Call` operation, which consists of a send followed by a `Receive` from the same object. Methods on kernel objects other than endpoints and notifications are all mapped to `Send` or `Call`, depending on whether or not the method returns a result. The `Yield` system call is not associated with any kernel object and is the only operation that does not invoke a capability.
 
 ### Endpoints
 
-`Endpoints` allow a small amount of data and capabilities (namely the IPC buffer) to be transferred between two threads. Endpoint objects are invoked directly using the system calls described above.
+`Endpoint`s allow a small amount of data and capabilities (namely the IPC buffer) to be transferred between two threads. Endpoint objects are invoked directly using the system calls described above.
 
-IPC `Endpoints` use a rendezvous model and as such are synchronous and blocking. An `Endpoint` object may queue threads either to send or to receive. If no receiver is ready, threads performing the `Send()` or `Call()` system calls will wait in a queue for the first available receiver. Likewise, if no sender is ready, threads performing the `Recv()` system call or the second half of `ReplyRecv()` will wait for the first available sender.
+IPC `Endpoint`s use a rendezvous model and as such are synchronous and blocking. An `Endpoint` object may queue threads either to send or to receive. If no receiver is ready, threads performing the `Send` or `Call` system calls will wait in a queue for the first available receiver. Likewise, if no sender is ready, threads performing the `Recv` system call or the second half of `ReplyRecv` will wait for the first available sender.
 
 ### Capability Transfer
 
