@@ -1,1 +1,0 @@
-![vesper logo](https://metta.systems/images/vesper-logo.png)
